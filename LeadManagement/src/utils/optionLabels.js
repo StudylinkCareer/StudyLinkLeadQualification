@@ -95,11 +95,11 @@ export const OPTION_LABELS_VI = {
 
   // ── Study Plan Gap ──────────────────────────────────────────
   studyPlanGap: {
-    'Different major, 5+ year gap':   'Khác ngành, nghỉ hơn 5 năm',
-    'Different major, 2-5 year gap':  'Khác ngành, nghỉ 2-5 năm',
-    'Same major, 2-5 year gap':       'Cùng ngành, nghỉ 2-5 năm',
-    'Same major, < 2 year gap':       'Cùng ngành, nghỉ dưới 2 năm',
-    'Same major, no gap':             'Cùng ngành, không gián đoạn',
+    'Unrelated major, gap over 1 year': 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống hơn 1 năm',
+    'Unrelated major, gap under 1 year': 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống dưới 1 năm',
+    'Unrelated major, no gap': 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, không có thời gian trống',
+    'Related major, up to 1 year gap (explained)': 'Ngành có liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống tối đa 1 năm kèm giải trình hợp lý',
+    'Related major, no gap': 'Ngành có liên quan đến lý lịch bản thân hoặc gia đình, không có thời gian trống',
   },
 
   // ── Ultimate Objective ──────────────────────────────────────

@@ -22,7 +22,7 @@ export const FIELD_OPTIONS = {
   immigrationHistory: ['Visa rejection (self)', 'Rejection/overstay (family)', 'No travel history', 'Travelled in Asia', 'Travelled to Western countries'],
   sponsorIncome:      ['< 300M VND', '300-500M VND', '500-800M VND', '800M-1B VND', '1-1.5B VND'],
   incomeEvidence:     ['0% documented', '30-35% documented', '50% documented', '70-75% documented', '100% documented'],
-  studyPlanGap:       ['Different major, 5+ year gap', 'Different major, 2-5 year gap', 'Same major, 2-5 year gap', 'Same major, < 2 year gap', 'Same major, no gap'],
+  studyPlanGap:       ['Unrelated major, gap over 1 year', 'Unrelated major, gap under 1 year', 'Unrelated major, no gap', 'Related major, up to 1 year gap (explained)', 'Related major, no gap'],
   ultimateObjective:  ['Migration only', 'Work only', 'Study but work more', 'Study for migration pathway', 'Study only'],
   studyPlans:         ['Study Abroad', 'English Summer School', 'Study in Vietnam', 'Do not study', 'Work', 'Settlement'],
   timeline:           ['Next 6 months', '6-12 months', '12-24 months', '24-36 months', '36+ months'],

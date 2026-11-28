@@ -316,11 +316,11 @@ const SEED = {
     { code: '100% documented',   labelEn: '100%',   labelVi: '100% có chứng từ',    meta: { weight: 4, tierRank: 5 } },
   ],
   study_plan_gap: [
-    { code: 'Different major, 5+ year gap',  labelEn: 'Diff major, 5+ yr gap',  labelVi: 'Khác ngành, nghỉ hơn 5 năm',  meta: { weight: 3, tierRank: 1 } },
-    { code: 'Different major, 2-5 year gap', labelEn: 'Diff major, 2-5 yr gap', labelVi: 'Khác ngành, nghỉ 2-5 năm',    meta: { weight: 3, tierRank: 2 } },
-    { code: 'Same major, 2-5 year gap',      labelEn: 'Same major, 2-5 yr gap', labelVi: 'Cùng ngành, nghỉ 2-5 năm',    meta: { weight: 3, tierRank: 3 } },
-    { code: 'Same major, < 2 year gap',      labelEn: 'Same major, < 2 yr gap', labelVi: 'Cùng ngành, nghỉ dưới 2 năm', meta: { weight: 3, tierRank: 4 } },
-    { code: 'Same major, no gap',            labelEn: 'Same major, no gap',     labelVi: 'Cùng ngành, không gián đoạn', meta: { weight: 3, tierRank: 5 } },
+    { code: 'Unrelated major, gap over 1 year', labelEn: 'Unrelated major, gap over 1 year', labelVi: 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống hơn 1 năm',  meta: { weight: 3, tierRank: 1 } },
+    { code: 'Unrelated major, gap under 1 year', labelEn: 'Unrelated major, gap under 1 year', labelVi: 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống dưới 1 năm',    meta: { weight: 3, tierRank: 2 } },
+    { code: 'Unrelated major, no gap', labelEn: 'Unrelated major, no gap', labelVi: 'Ngành không liên quan đến lý lịch bản thân hoặc gia đình, không có thời gian trống',    meta: { weight: 3, tierRank: 3 } },
+    { code: 'Related major, up to 1 year gap (explained)', labelEn: 'Related major, up to 1 year gap (explained)', labelVi: 'Ngành có liên quan đến lý lịch bản thân hoặc gia đình, thời gian trống tối đa 1 năm kèm giải trình hợp lý', meta: { weight: 3, tierRank: 4 } },
+    { code: 'Related major, no gap', labelEn: 'Related major, no gap', labelVi: 'Ngành có liên quan đến lý lịch bản thân hoặc gia đình, không có thời gian trống', meta: { weight: 3, tierRank: 5 } },
   ],
   ultimate_objective: [
     { code: 'Migration only',              labelVi: 'Chỉ di cư',                    meta: { weight: 2, tierRank: 1 } },

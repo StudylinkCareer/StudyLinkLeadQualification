@@ -227,11 +227,11 @@ export const SELF_ASSESSMENT_FIELDS = [
     description: 'Relevance of study plan and gap between studies',
     weight: 3,
     tiers: [
-      { value: 'Different major, 5+ year gap', label: 'Diff major, 5+ yr gap' },
-      { value: 'Different major, 2-5 year gap', label: 'Diff major, 2-5 yr gap' },
-      { value: 'Same major, 2-5 year gap', label: 'Same major, 2-5 yr gap' },
-      { value: 'Same major, < 2 year gap', label: 'Same major, < 2 yr gap' },
-      { value: 'Same major, no gap', label: 'Same major, no gap' },
+      { value: 'Unrelated major, gap over 1 year', label: 'Major not related to my or my family\'s background, gap over 1 year' },
+      { value: 'Unrelated major, gap under 1 year', label: 'Major not related to my or my family\'s background, gap under 1 year' },
+      { value: 'Unrelated major, no gap', label: 'Major not related to my or my family\'s background, no gap' },
+      { value: 'Related major, up to 1 year gap (explained)', label: 'Major related to my or my family\'s background, gap up to 1 year with a good explanation' },
+      { value: 'Related major, no gap', label: 'Major related to my or my family\'s background, no gap' },
     ],
   },
   {
