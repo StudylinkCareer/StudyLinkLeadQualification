@@ -113,20 +113,16 @@ export const PROCESS_APPLICATION = [
   'Relatives overseas will help',
 ];
 
+// The 34 provinces/cities after the 2025 merger (same codes as the
+// vietnam_province lookup; this is only the fallback if that list is empty).
 export const VIETNAM_PROVINCES = [
-  'An Giang', 'Ba Ria-Vung Tau', 'Bac Giang', 'Bac Kan', 'Bac Lieu',
-  'Bac Ninh', 'Ben Tre', 'Binh Dinh', 'Binh Duong', 'Binh Phuoc',
-  'Binh Thuan', 'Ca Mau', 'Can Tho', 'Cao Bang', 'Da Nang',
-  'Dak Lak', 'Dak Nong', 'Dien Bien', 'Dong Nai', 'Dong Thap',
-  'Gia Lai', 'Ha Giang', 'Ha Nam', 'Ha Noi', 'Ha Tinh',
-  'Hai Duong', 'Hai Phong', 'Hau Giang', 'Ho Chi Minh City', 'Hoa Binh',
-  'Hung Yen', 'Khanh Hoa', 'Kien Giang', 'Kon Tum', 'Lai Chau',
-  'Lam Dong', 'Lang Son', 'Lao Cai', 'Long An', 'Nam Dinh',
-  'Nghe An', 'Ninh Binh', 'Ninh Thuan', 'Phu Tho', 'Phu Yen',
-  'Quang Binh', 'Quang Nam', 'Quang Ngai', 'Quang Ninh', 'Quang Tri',
-  'Soc Trang', 'Son La', 'Tay Ninh', 'Thai Binh', 'Thai Nguyen',
-  'Thanh Hoa', 'Thua Thien-Hue', 'Tien Giang', 'Tra Vinh', 'Tuyen Quang',
-  'Vinh Long', 'Vinh Phuc', 'Yen Bai',
+  'An Giang', 'Bac Ninh', 'Ca Mau', 'Can Tho', 'Cao Bang',
+  'Da Nang', 'Dak Lak', 'Dien Bien', 'Dong Nai', 'Dong Thap',
+  'Gia Lai', 'Ha Noi', 'Ha Tinh', 'Hai Phong', 'Ho Chi Minh City',
+  'Hue', 'Hung Yen', 'Khanh Hoa', 'Lai Chau', 'Lam Dong',
+  'Lang Son', 'Lao Cai', 'Nghe An', 'Ninh Binh', 'Phu Tho',
+  'Quang Ngai', 'Quang Ninh', 'Quang Tri', 'Son La', 'Tay Ninh',
+  'Thai Nguyen', 'Thanh Hoa', 'Tuyen Quang', 'Vinh Long',
 ];
 
 export const SELF_ASSESSMENT_FIELDS = [

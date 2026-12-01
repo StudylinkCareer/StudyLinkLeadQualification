@@ -1275,6 +1275,10 @@ export default function LeadDetail() {
   const b2bPartyList = useLookup('b2b_party');
   const countries    = useLookup('country');
   const countryOpts  = countries.map(c => c.code).filter(Boolean);
+  // Residency picks from the 34-province list; a value outside it (e.g. a
+  // Canadian province) stays selectable so editing doesn't drop it.
+  const provinceList = useLookup('vietnam_province').map(p => p.code).filter(Boolean);
+  const residencyOpts = (cur) => (cur && !provinceList.includes(cur) ? [...provinceList, cur] : provinceList);
   const sourceOfLeadOpts = solItems.map(o => o.code);
   // Fallback only — the live lookup row's own meta.mode (set by the Source of Lead
   // restructure migration) is checked FIRST in modeOf() below, so this map only
@@ -2114,7 +2118,7 @@ export default function LeadDetail() {
                 {isStudentView && (<>
                 <EditField label="Year of Birth"   name="yearOfBirth"        value={d.yearOfBirth}        onChange={updateEdit}/>
                 {lead.schoolAttended && <EditField label="School Attended" name="schoolAttended" value={d.schoolAttended} onChange={updateEdit}/>}
-                <EditField label="Residency"       name="residency"          value={d.residency}          onChange={updateEdit}/>
+                <EditField label="Residency"       name="residency"          value={d.residency}          onChange={updateEdit} options={residencyOpts(lead.residency)}/>
                 {lead.ward && <EditField label="Ward" name="ward" value={d.ward} onChange={updateEdit}/>}
                 </>)}
                 {/* Stone Tier / Risk Score are person-derived — student view only (lead shows them in the right-hand Summary) */}
