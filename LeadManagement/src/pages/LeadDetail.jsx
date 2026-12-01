@@ -2107,13 +2107,15 @@ export default function LeadDetail() {
                 <EditField label="Study Plans"     name="studyPlans"         value={d.studyPlans}         onChange={updateEdit} options={STUDY_PLAN_OPTS}/>
                 <MultiSelectField label="Destination" name="destinationCountry" value={d.destinationCountry} onChange={updateEdit} options={countryOpts} max={3}/>
                 <EditField label="Timeline"        name="timeline"           value={d.timeline}           onChange={updateEdit} options={TIMELINE_OPTS}/>
-                <EditField label="Rationale"       name="rationale"          value={d.rationale}          onChange={updateEdit}/>
+                {/* Rarely-used fields (Rationale, School Attended, Ward, parents' Contact Medium/Detail)
+                    only show on records that already have a value (owner's cleanup, 2026-11). */}
+                {lead.rationale && <EditField label="Rationale" name="rationale" value={d.rationale} onChange={updateEdit}/>}
                 </>)}
                 {isStudentView && (<>
                 <EditField label="Year of Birth"   name="yearOfBirth"        value={d.yearOfBirth}        onChange={updateEdit}/>
-                <EditField label="School Attended" name="schoolAttended"     value={d.schoolAttended}     onChange={updateEdit}/>
+                {lead.schoolAttended && <EditField label="School Attended" name="schoolAttended" value={d.schoolAttended} onChange={updateEdit}/>}
                 <EditField label="Residency"       name="residency"          value={d.residency}          onChange={updateEdit}/>
-                <EditField label="Ward"            name="ward"               value={d.ward}               onChange={updateEdit}/>
+                {lead.ward && <EditField label="Ward" name="ward" value={d.ward} onChange={updateEdit}/>}
                 </>)}
                 {/* Stone Tier / Risk Score are person-derived — student view only (lead shows them in the right-hand Summary) */}
                 {isStudentView && (<>
@@ -2190,13 +2192,13 @@ export default function LeadDetail() {
                 <Field label="Study Plans"     value={lead.studyPlans}/>
                 <Field label="Destination"     value={lead.destinationCountry}/>
                 <Field label="Timeline"        value={lead.timeline}/>
-                <Field label="Rationale"       value={lead.rationale}/>
+                {lead.rationale && <Field label="Rationale" value={lead.rationale}/>}
                 </>)}
                 {isStudentView && (<>
                 <Field label="Year of Birth"   value={lead.yearOfBirth}/>
-                <Field label="School Attended" value={lead.schoolAttended}/>
+                {lead.schoolAttended && <Field label="School Attended" value={lead.schoolAttended}/>}
                 <Field label="Residency"       value={lead.residency}/>
-                <Field label="Ward"            value={lead.ward}/>
+                {lead.ward && <Field label="Ward" value={lead.ward}/>}
                 </>)}
                 {/* Lifecycle dates — level follows the view (lead vs person).
                     Row 1: Created / Updated · Row 2: Assigned in / Assigned out */}
@@ -2572,8 +2574,8 @@ export default function LeadDetail() {
                     <EditField label="Name"           name="motherFullName"      value={d.motherFullName}      onChange={updateEdit}/>
                     <EditField label="Email"          name="motherEmail"         value={d.motherEmail}         onChange={updateEdit} type="email"/>
                     <EditField label="Phone"          name="motherPhone"         value={d.motherPhone}         onChange={updateEdit}/>
-                    <EditField label="Contact Medium" name="motherContactMedium" value={d.motherContactMedium} onChange={updateEdit} options={CONTACT_MEDIUM_OPTS}/>
-                    <EditField label="Contact Detail" name="motherContactDetail" value={d.motherContactDetail} onChange={updateEdit}/>
+                    {lead.motherContactMedium && <EditField label="Contact Medium" name="motherContactMedium" value={d.motherContactMedium} onChange={updateEdit} options={CONTACT_MEDIUM_OPTS}/>}
+                    {lead.motherContactDetail && <EditField label="Contact Detail" name="motherContactDetail" value={d.motherContactDetail} onChange={updateEdit}/>}
                   </div>
                 ) : (
                   <div style={{ display:'flex', flexDirection:'column', gap:'0.5rem' }}>
@@ -2583,8 +2585,8 @@ export default function LeadDetail() {
                       <Field label="Phone" value={lead.motherPhone}/>
                       {renderQuickContactIcons(lead.motherPhone, { name: lead.motherFullName || 'Mother', phone: lead.motherPhone })}
                     </div>
-                    <Field label="Contact Medium" value={lead.motherContactMedium}/>
-                    <Field label="Contact Detail" value={lead.motherContactDetail}/>
+                    {lead.motherContactMedium && <Field label="Contact Medium" value={lead.motherContactMedium}/>}
+                    {lead.motherContactDetail && <Field label="Contact Detail" value={lead.motherContactDetail}/>}
                   </div>
                 )}
               </div>
@@ -2595,8 +2597,8 @@ export default function LeadDetail() {
                     <EditField label="Name"           name="fatherFullName"      value={d.fatherFullName}      onChange={updateEdit}/>
                     <EditField label="Email"          name="fatherEmail"         value={d.fatherEmail}         onChange={updateEdit} type="email"/>
                     <EditField label="Phone"          name="fatherPhone"         value={d.fatherPhone}         onChange={updateEdit}/>
-                    <EditField label="Contact Medium" name="fatherContactMedium" value={d.fatherContactMedium} onChange={updateEdit} options={CONTACT_MEDIUM_OPTS}/>
-                    <EditField label="Contact Detail" name="fatherContactDetail" value={d.fatherContactDetail} onChange={updateEdit}/>
+                    {lead.fatherContactMedium && <EditField label="Contact Medium" name="fatherContactMedium" value={d.fatherContactMedium} onChange={updateEdit} options={CONTACT_MEDIUM_OPTS}/>}
+                    {lead.fatherContactDetail && <EditField label="Contact Detail" name="fatherContactDetail" value={d.fatherContactDetail} onChange={updateEdit}/>}
                   </div>
                 ) : (
                   <div style={{ display:'flex', flexDirection:'column', gap:'0.5rem' }}>
@@ -2606,8 +2608,8 @@ export default function LeadDetail() {
                       <Field label="Phone" value={lead.fatherPhone}/>
                       {renderQuickContactIcons(lead.fatherPhone, { name: lead.fatherFullName || 'Father', phone: lead.fatherPhone })}
                     </div>
-                    <Field label="Contact Medium" value={lead.fatherContactMedium}/>
-                    <Field label="Contact Detail" value={lead.fatherContactDetail}/>
+                    {lead.fatherContactMedium && <Field label="Contact Medium" value={lead.fatherContactMedium}/>}
+                    {lead.fatherContactDetail && <Field label="Contact Detail" value={lead.fatherContactDetail}/>}
                   </div>
                 )}
               </div>
@@ -2856,7 +2858,7 @@ export default function LeadDetail() {
             <div style={{ display:'flex', flexDirection:'column', gap:'0.5rem' }}>
               {(!isStudentView || !canAssign) && (<>
                 <Field label="Counselor"        value={lead.counselor}/>
-                <Field label="Senior Counselor" value={lead.seniorCounselor}/>
+                {lead.seniorCounselor && <Field label="Senior Counselor" value={lead.seniorCounselor}/>}
                 <Field label="Pre-Sales"        value={lead.presales}/>
                 <Field label="Marketing Staff"  value={lead.marketingStaff}/>
               </>)}
@@ -2948,6 +2950,8 @@ export default function LeadDetail() {
                 {ASSIGN_ROWS.map(({ position, label, field }) => {
                   const editable = phaseInfo.editablePositions.includes(position);
                   const value    = field ? (assign[field] || '') : (posAssign[position] || '');
+                  // Senior Counselor is a retired slot: only shown on records that still have one.
+                  if (position === 'Senior Counselor' && !value) return null;
                   const onChange = field
                     ? (e => setAssign(a => ({ ...a, [field]: e.target.value })))
                     : (e => setPosAssign(p => ({ ...p, [position]: e.target.value })));
