@@ -581,6 +581,73 @@ async function membersAsAt(names, tISO) {
   return rows;
 }
 
+// Leads that entered / left `names`' active book during (fromISO, toISO], using
+// the same membership rule as membersAsAt but checked at every change inside the
+// period, not only at its two ends. Without this a lead that arrived and closed
+// in the same period (e.g. created on the 10th, Lost on the 11th) was in neither
+// snapshot and so counted as neither in nor out (2026-12, chị Vân's report).
+// In  = in the book at some point in the period, not at its start.
+// Out = in the book at its start or some point after, not at its end.
+async function leadFlowForRange(names, fromISO, toISO) {
+  const { rows: leads } = await pool.query(
+    `SELECT l.lead_id, l.person_id, l.created_at, btrim(COALESCE(l.counselor,'')) AS counselor,
+            btrim(COALESCE(l.presales,'')) AS presales, l.lead_status, s.order_phase, s.full_name, s.lead_source
+       FROM leads l JOIN students s ON s.student_id = l.person_id
+      WHERE l.created_at <= $2 AND l.lead_id IN (
+              SELECT lead_id FROM leads WHERE btrim(COALESCE(counselor,''))=ANY($1) OR btrim(COALESCE(presales,''))=ANY($1)
+              UNION
+              SELECT lead_id FROM audit_log WHERE field_name IN ('counselor','presales')
+                 AND (btrim(COALESCE(new_value,''))=ANY($1) OR btrim(COALESCE(old_value,''))=ANY($1)))`,
+    [names, toISO]);
+  if (!leads.length) return { in: [], out: [] };
+  const { rows: events } = await pool.query(
+    `SELECT lead_id, student_id, field_name, old_value, new_value, changed_at FROM audit_log
+      WHERE (lead_id = ANY($1) AND field_name IN ('counselor','presales','leadStatus'))
+         OR (student_id = ANY($2) AND field_name = 'orderPhase')
+      ORDER BY changed_at`,
+    [leads.map(l => l.lead_id), [...new Set(leads.map(l => l.person_id))]]);
+  const byKey = new Map();   // `${lead_id}|field` or `s:${student_id}|orderPhase` -> events
+  for (const e of events) {
+    const k = e.field_name === 'orderPhase' ? `s:${e.student_id}|orderPhase` : `${e.lead_id}|${e.field_name}`;
+    if (!byKey.has(k)) byKey.set(k, []);
+    byKey.get(k).push({ t: new Date(e.changed_at).getTime(), oldV: e.old_value, newV: e.new_value });
+  }
+  // Value at time t: last change on-or-before t, else the value before the first later change, else today's value.
+  const at = (list, t, current) => {
+    if (!list) return current;
+    let last = null;
+    for (const e of list) { if (e.t <= t) last = e; else return last ? last.newV : e.oldV; }
+    return last ? last.newV : current;
+  };
+  const nameSet = new Set(names);
+  const fromT = new Date(fromISO).getTime(), toT = new Date(toISO).getTime();
+  const TERMINAL = new Set(['Contracted', 'Lost', 'Archived', 'Cancelled']);
+  const inList = [], outList = [];
+  for (const l of leads) {
+    const createdT = new Date(l.created_at).getTime();
+    const ev = (f) => byKey.get(`${l.lead_id}|${f}`);
+    const phaseEv = byKey.get(`s:${l.person_id}|orderPhase`);
+    const member = (t) => {
+      if (t < createdT) return false;
+      const status = at(ev('leadStatus'), t, l.lead_status) || 'New';
+      if (TERMINAL.has(status)) return false;
+      const phase = at(phaseEv, t, l.order_phase);
+      return (phase === 'Counselling' && nameSet.has(String(at(ev('counselor'), t, l.counselor) || '').trim()))
+          || (phase === 'Presales'    && nameSet.has(String(at(ev('presales'),  t, l.presales)  || '').trim()));
+    };
+    const times = [createdT, ...['counselor', 'presales', 'leadStatus'].flatMap(f => (ev(f) || []).map(e => e.t)),
+                   ...(phaseEv || []).map(e => e.t)].filter(t => t > fromT && t <= toT);
+    const atStart = member(fromT);
+    const during = times.some(member);
+    const atEnd = member(toT);
+    const row = { leadId: l.lead_id, studentId: l.person_id, fullName: l.full_name, leadSource: l.lead_source, leadStatus: l.lead_status };
+    if (!atStart && during) inList.push(row);
+    if ((atStart || during) && !atEnd) outList.push(row);
+  }
+  const byName = (a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''));
+  return { in: inList.sort(byName), out: outList.sort(byName) };
+}
+
 async function computeGroup(names, ctx, opts = {}) {
   const cc = rows => rows.map(objectToCamelCase);
   const { ws, we, monthStartISO, earliestISO, yearStartISO } = ctx;
@@ -991,20 +1058,19 @@ async function individualReport(req, res, next) {
     const isCounselor = counsellorNames.includes(staffName);
     const isPresales   = presalesNames.includes(staffName);
 
-    const [opening, closing, rangeData, callTarget] = await Promise.all([
+    const [opening, closing, flow, rangeData, callTarget] = await Promise.all([
       membersAsAt([staffName], from.toISOString()),
       membersAsAt([staffName], to.toISOString()),
+      leadFlowForRange([staffName], from.toISOString(), to.toISOString()),
       rangeReport.computeRangeReport([staffName], from, to, { bucket }),
       isCounselor ? targetWindow(staffName, from, to).then(w => rangeReport.counselorTargetForRange(staffName, w.from, w.to, bucket))
         : isPresales ? targetWindow(staffName, from, to).then(w => rangeReport.presalesTargetForRange(staffName, w.from, w.to, bucket))
         : Promise.resolve(null),
     ]);
-    const openIds = new Set(opening.map(r => r.lead_id));
-    const closeIds = new Set(closing.map(r => r.lead_id));
     const leadsFlow = {
       opening: { count: opening.length, leads: opening.map(objectToCamelCase) },
-      in:      { count: closing.filter(r => !openIds.has(r.lead_id)).length,  leads: closing.filter(r => !openIds.has(r.lead_id)).map(objectToCamelCase) },
-      out:     { count: opening.filter(r => !closeIds.has(r.lead_id)).length, leads: opening.filter(r => !closeIds.has(r.lead_id)).map(objectToCamelCase) },
+      in:      { count: flow.in.length,  leads: flow.in },
+      out:     { count: flow.out.length, leads: flow.out },
       closing: { count: closing.length, leads: closing.map(objectToCamelCase) },
     };
 
@@ -1964,5 +2030,5 @@ module.exports = {
   // Exported for reuse by rangeReport.js (Individual/Group Report, 2026-08) —
   // point-in-time book reconstruction is complex enough that it should have
   // exactly one implementation, not a second copy for arbitrary ranges.
-  membersAsAt, vnMidnightUTC, weeklyStaffNames,
+  membersAsAt, leadFlowForRange, vnMidnightUTC, weeklyStaffNames,
 };
